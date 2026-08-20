@@ -4,10 +4,11 @@
   "version": "1.0.0",
   "description": "Mobile automation testing untuk Android dengan Maestro, laporan Allure dari JUnit XML",
   "scripts": {
-    "test": "maestro test flows/ --format junit --output hasil/TEST-maestro.xml --debug-output artefak/debug",
-    "report": "allure generate hasil --clean -o allure-report",
+    "test": "for f in flows/*.yaml; do [ \"$(basename $f)\" = \"config.yaml\" ] || maestro test \"$f\" --format junit --output \"hasil/TEST-$(basename $f .yaml).xml\"; done",
+    "report": "npm run allure:convert && allure generate allure-results --clean -o allure-report",
     "report:open": "allure open allure-report",
-    "clean": "rimraf hasil artefak allure-report"
+    "clean": "rimraf hasil artefak allure-results allure-report",
+    "allure:convert": "node scripts/maestro-ke-allure.mjs artefak/maestro-tests allure-results"
   },
   "devDependencies": {
     "allure-commandline": "^2.34.1",

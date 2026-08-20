@@ -139,19 +139,45 @@ yang keliru selama sepuluh run.
 
 ## Bagaimana laporan Allure-nya dibuat
 
-Maestro **tidak punya** reporter Allure; `--format` hanya menerima `JUNIT`, `HTML`, `HTML-DETAILED`, dan `NOOP`.
+Maestro **tidak punya** reporter Allure; `--format` hanya menerima `JUNIT`,
+`HTML`, `HTML-DETAILED`, dan `NOOP`.
 
-Tapi Allure membaca JUnit XML secara langsung, jadi tidak ada konverter di repo ini:
+`allure generate` sebenarnya bisa membaca JUnit XML Maestro **secara langsung**,
+dan itu cukup untuk daftar lulus/gagal. Tapi badan tiap test-nya **kosong** —
+`steps: []`, tanpa lampiran. Membuka sebuah test tidak memberi tahu apa yang
+dijalankan, dan saat merah tidak memberi tahu di langkah mana ia berhenti.
+Justru di situ laporan paling dibutuhkan.
+
+Karena itu ada satu langkah konversi, `scripts/maestro-ke-allure.mjs`:
 
 ```bash
-maestro test flows/ --format junit --output hasil/TEST-maestro.xml
-allure generate hasil --clean -o allure-report
+npm test           # tiap flow dijalankan PER BERKAS
+npm run report     # konversi + bangun laporan
 ```
 
-Nama flow, status, dan pesan kegagalan semuanya terbawa.
+Hasilnya laporan berisi **langkah per perintah** (dengan status dan durasi
+masing-masing), **tangkapan layar**, dan pesan galat Maestro yang sebenarnya —
+termasuk `debugMessage`-nya, yang memuat dugaan sebab dari Maestro sendiri.
 
-**Batasnya jujur:** laporannya setingkat **flow**, bukan setingkat langkah.
+Tiga hal yang membuat konversi ini bekerja, dan ketiganya sempat menggagalkannya:
 
-Rincian per perintah ada di tempat lain, dan letaknya sempat salah dicatat di repo ini: bukan di folder `--debug-output`, yang di CI ternyata tidak menghasilkan apa pun berguna, melainkan di `~/.maestro/tests/<stempel-waktu>/` — disalin ke artefak `maestro-debug` oleh `scripts/jalankan.sh`. Di sana ada `commands.json` yang menunjukkan bagaimana Maestro MENGURAI tiap perintah, dan itulah yang akhirnya mengungkap bahwa selektor teks menjadi `textRegex`.
+**Flow harus dijalankan PER BERKAS.** `maestro test flows/` tidak menulis
+`commands.json` — folder debugnya hanya berisi `maestro.log`. Tanpa
+`commands.json` tidak ada bahan untuk membangun langkah.
 
-Kalau suatu saat perlu langkah-per-langkah di dalam Allure, di situlah konverter khusus mulai berbayar — sebelum itu, tidak.
+**Hanya `COMPLETED` yang boleh menjadi `passed`.** `FlowStatus` Maestro punya
+lebih dari dua nilai (COMPLETED, FAILED, RUNNING, PENDING, SKIPPED, WARNED, …).
+Pemetaan naif "bukan FAILED berarti lulus" diam-diam menghijaukan langkah yang
+tidak pernah selesai. Nilai yang tak dikenal dipetakan ke `broken`, bukan
+`passed`.
+
+**`metadata.error` adalah OBJEK, bukan string.** Menaruhnya apa adanya di
+`statusDetails.trace` membuat Allure **menolak seluruh berkas hasil** —
+"Cannot deserialize value of type java.lang.String from Object value" — dan
+laporannya terbangun dengan **nol test** tanpa keluhan yang terlihat di
+ringkasan. Kegagalan paling berbahaya adalah yang sunyi; ini ditemukan dengan
+menjalankan konverternya di lokal terhadap artefak run sungguhan, bukan dengan
+mendorongnya ke CI dan berharap.
+
+JUnit XML tetap dihasilkan di `hasil/` sebagai keluaran portabel, tapi bukan itu
+yang dipakai membangun laporan.

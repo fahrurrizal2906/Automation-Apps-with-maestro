@@ -32,11 +32,24 @@ maestro hierarchy > artefak/hierarchy.txt 2>&1 || echo "hierarchy gagal diambil 
 echo "::endgroup::"
 
 echo "::group::Jalankan flow Maestro"
-maestro test flows/ \
-  --format junit \
-  --output hasil/TEST-maestro.xml \
-  --debug-output artefak/debug
-KODE=$?
+# Tiap flow dijalankan PER BERKAS, bukan `maestro test flows/`.
+#
+# Bukan soal selera: `maestro test <folder>` TIDAK menulis `commands.json` per
+# flow — folder debugnya hanya berisi `maestro.log`. Tanpa commands.json, badan
+# tiap test di laporan Allure kosong (`steps: []`), dan laporan yang tidak bisa
+# memberi tahu langkah mana yang gagal kehilangan gunanya justru saat merah.
+#
+# Dijalankan per berkas, tiap flow mendapat folder debugnya sendiri lengkap
+# dengan commands.json — bahan untuk scripts/maestro-ke-allure.mjs.
+#
+# `config.yaml` dilewati: ia konfigurasi workspace, bukan flow.
+GAGAL=0
+for berkas in flows/*.yaml; do
+  [ "$(basename "$berkas")" = "config.yaml" ] && continue
+  nama=$(basename "$berkas" .yaml)
+  echo "--- $nama ---"
+  maestro test "$berkas" --format junit --output "hasil/TEST-$nama.xml" || GAGAL=1
+done
 echo "::endgroup::"
 
 echo "::group::Kumpulkan artefak debug Maestro"
@@ -53,8 +66,8 @@ else
 fi
 echo "::endgroup::"
 
-echo "Maestro keluar dengan kode $KODE"
-echo "$KODE" > hasil/kode-keluar.txt
+echo "Maestro keluar dengan kode $GAGAL"
+echo "$GAGAL" > hasil/kode-keluar.txt
 
 # Selalu 0 di sini: kegagalan dilaporkan di step terpisah SETELAH laporan
 # Allure dibangun dan artefaknya diunggah.

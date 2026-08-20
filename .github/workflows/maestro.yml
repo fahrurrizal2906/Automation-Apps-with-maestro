@@ -124,19 +124,28 @@ jobs:
           script: bash scripts/jalankan.sh
 
       # Maestro tidak punya reporter Allure — `--format` hanya menerima JUNIT,
-      # HTML, HTML-DETAILED, dan NOOP. Tapi Allure MEMBACA JUnit XML secara
-      # langsung, jadi tidak perlu konverter apa pun: nama flow, status, dan
-      # pesan kegagalan semuanya terbawa.
+      # HTML, HTML-DETAILED, dan NOOP.
       #
-      # Batasnya jujur: laporannya setingkat FLOW, bukan setingkat langkah.
-      # Tangkapan layar per langkah ada di artefak `--debug-output`, terpisah.
+      # `allure generate` sebenarnya bisa membaca JUnit XML-nya langsung, dan
+      # itu cukup untuk daftar lulus/gagal. Tapi badan tiap test-nya KOSONG:
+      # `steps: []`, tanpa lampiran. Membuka sebuah test tidak memberi tahu apa
+      # yang dijalankan, dan saat merah tidak memberi tahu di langkah mana ia
+      # berhenti.
+      #
+      # Karena itu ada satu langkah konversi: `commands.json` milik Maestro
+      # (rincian per perintah, lengkap dengan status dan durasi) diubah menjadi
+      # hasil Allure berisi langkah dan lampiran.
+      - name: Ubah keluaran Maestro jadi hasil Allure
+        if: always()
+        run: node scripts/maestro-ke-allure.mjs artefak/maestro-tests allure-results
+
       - name: Bangun laporan Allure
         if: always()
         run: |
-          if [ -f hasil/TEST-maestro.xml ]; then
-            npx allure generate hasil --clean -o allure-report
+          if [ -d allure-results ] && [ -n "$(ls -A allure-results 2>/dev/null)" ]; then
+            npx allure generate allure-results --clean -o allure-report
           else
-            echo "TEST-maestro.xml tidak ada — Maestro tidak sampai menghasilkan laporan."
+            echo "allure-results kosong — Maestro tidak sampai menghasilkan keluaran debug."
             exit 1
           fi
 
