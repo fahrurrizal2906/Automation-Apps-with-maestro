@@ -1,0 +1,157 @@
+name: Maestro Android + Allure
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Emulator itu mahal: satu run bisa 10+ menit. Run lama dibatalkan begitu ada
+# push baru, daripada mengantre dan membakar menit runner tanpa guna.
+concurrency:
+  group: maestro-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # dibutuhkan untuk menerbitkan laporan ke branch gh-pages
+
+env:
+  # Aplikasi demo resmi WebdriverIO. Versi DIPATOK, bukan `latest`: rilis baru
+  # bisa mengubah teks maupun content-desc, dan suite yang tiba-tiba merah
+  # karena aplikasinya berubah di luar kendali kita adalah kegagalan yang
+  # tidak mengajarkan apa pun.
+  APK_URL: https://github.com/webdriverio/native-demo-app/releases/download/v2.0.0/android.wdio.native.app.v2.0.0.apk
+  API_LEVEL: 30 # Android 11 — sama dengan target suite WDIO
+
+jobs:
+  android:
+    # WAJIB ubuntu. Emulator butuh akselerasi KVM, dan hanya runner Linux yang
+    # menyediakannya. Runner macOS jauh lebih mahal (pengali menit 10x) dan
+    # runner Windows tidak punya KVM sama sekali.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Pasang allure-commandline
+        run: npm ci
+
+      # Tanpa ini emulator jatuh ke mode software dan boot-nya berkali-kali
+      # lebih lambat — kadang tidak pernah selesai dalam batas waktu job.
+      - name: Beri izin akses KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Unduh APK aplikasi demo
+        run: |
+          mkdir -p apps
+          curl -fsSL --retry 3 -o apps/app.apk "$APK_URL"
+          ls -la apps/
+
+      - name: Pasang Maestro CLI
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Versi Maestro
+        run: maestro --version
+
+      - name: Cache AVD
+        uses: actions/cache@v4
+        id: cache-avd
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}
+
+      # Membuat AVD dan menyimpan snapshot-nya. Tanpa langkah ini, SETIAP run
+      # membuang 5-8 menit hanya untuk boot dingin; dengan snapshot, sekitar 2.
+      - name: Siapkan snapshot AVD
+        if: steps.cache-avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          arch: x86_64
+          target: default
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "AVD dibuat dan disimpan ke cache"
+
+      - name: Jalankan flow Maestro di emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          arch: x86_64
+          target: default
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash scripts/jalankan.sh
+
+      # Maestro tidak punya reporter Allure — `--format` hanya menerima JUNIT,
+      # HTML, HTML-DETAILED, dan NOOP. Tapi Allure MEMBACA JUnit XML secara
+      # langsung, jadi tidak perlu konverter apa pun: nama flow, status, dan
+      # pesan kegagalan semuanya terbawa.
+      #
+      # Batasnya jujur: laporannya setingkat FLOW, bukan setingkat langkah.
+      # Tangkapan layar per langkah ada di artefak `--debug-output`, terpisah.
+      - name: Bangun laporan Allure
+        if: always()
+        run: |
+          if [ -f hasil/TEST-maestro.xml ]; then
+            npx allure generate hasil --clean -o allure-report
+          else
+            echo "TEST-maestro.xml tidak ada — Maestro tidak sampai menghasilkan laporan."
+            exit 1
+          fi
+
+      - name: Unggah laporan Allure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 30
+
+      # Berisi tangkapan layar, perintah per langkah, dan dump hierarchy.
+      # Inilah yang dibaca saat sebuah selektor tidak ketemu.
+      - name: Unggah artefak debug
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-debug
+          path: artefak
+          retention-days: 14
+
+      - name: Terbitkan laporan ke GitHub Pages
+        if: always() && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./allure-report
+
+      # Kegagalan dilaporkan DI SINI, paling akhir — setelah laporan terbangun
+      # dan artefaknya terunggah. Menggagalkan job lebih awal berarti kehilangan
+      # tepat bukti yang dibutuhkan untuk memahami kegagalannya.
+      - name: Gagalkan job bila ada flow yang merah
+        if: always()
+        run: |
+          KODE=$(cat hasil/kode-keluar.txt 2>/dev/null || echo 1)
+          echo "Kode keluar Maestro: $KODE"
+          exit "$KODE"
