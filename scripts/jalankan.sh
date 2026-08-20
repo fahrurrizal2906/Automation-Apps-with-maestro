@@ -39,30 +39,6 @@ maestro test flows/ \
 KODE=$?
 echo "::endgroup::"
 
-echo "::group::Diagnostik: potret layar Swipe"
-# SEMENTARA. Maestro 2.8.0 tidak menulis tangkapan layar sendiri di CI —
-# artefak debugnya hanya berisi info sistem. Tanpa gambar, kegagalan selektor
-# di layar Swipe hanya menyisakan satu baris pesan, dan perbaikannya jadi
-# tebak-tebakan. Flow ini dijalankan TERPISAH dari suite, jadi tidak
-# memengaruhi hitungan lulus/gagal. Dihapus begitu selektornya benar.
-maestro test diagnostik/lihat-swipe.yaml || echo "diagnostik gagal (tidak fatal)"
-
-# PENGUKURAN, bukan tebakan.
-#
-# Uji pembeda run 10 menyingkirkan seluruh hipotesis soal gestur dan cara
-# menunggu: tangkapan layar diagnostik MENAMPILKAN "You found me!!!", tapi
-# asersi terhadap teks itu tetap gagal. Jadi elemennya ada di layar namun tidak
-# bisa dicocokkan Maestro.
-#
-# Flow diagnostik meninggalkan aplikasi pada posisi tergulir di dasar layar
-# Swipe, jadi dump hierarchy DI SINI menangkap pohon view pada keadaan itu —
-# lengkap dengan nama teks, label aksesibilitas, dan bounds yang sebenarnya.
-# Itu satu-satunya yang belum pernah dilihat sepanjang sepuluh run.
-maestro hierarchy > artefak/hierarchy-layar-swipe.txt 2>&1   || echo "dump hierarchy layar swipe gagal (tidak fatal)"
-grep -o "found me[^\"]*" artefak/hierarchy-layar-swipe.txt | sort -u | head -5   || echo "tidak ada teks yang memuat \"found me\" di pohon view"
-ls -la artefak/*.png 2>/dev/null || echo "tidak ada tangkapan layar"
-echo "::endgroup::"
-
 echo "::group::Kumpulkan artefak debug Maestro"
 # `--debug-output` di run pertama tidak menghasilkan apa pun — artefaknya hanya
 # 3,5 KB, isinya cuma dump hierarchy yang kita ambil sendiri. Maestro menulis

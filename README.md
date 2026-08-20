@@ -44,9 +44,11 @@ keduanya, bukan menobatkan salah satu.
 |---|---|---|
 | `login.yaml` | Login dengan kredensial valid | teks `You are logged in!` |
 | `form.yaml` | Input teks, switch, dropdown, tombol | teks `This button is active` |
-| `swipe.yaml` | Swipe kiri/kanan + gulir ke konten tersembunyi | teks `You Found me!!!` |
+| `swipe.yaml` | Swipe kiri/kanan + gulir ke konten tersembunyi | teks `You found me!!!` |
 
 Semua asersi memakai **teks tampak**, bukan `resource-id`. Itu pilihan sadar: teks adalah yang benar-benar dilihat pengguna, dan pencocokan teks Maestro juga membaca label aksesibilitas — jadi satu selektor menjangkau keduanya.
+
+Tapi teksnya harus **utuh**: selektor Maestro dicocokkan penuh, bukan substring. Perhatikan tanda seru pada tabel di atas — menghilangkannya membuat selektornya tidak pernah cocok. Alasannya di bagian jebakan di bawah.
 
 ## Menjalankan di CI
 
@@ -72,11 +74,68 @@ curl -fsSL -o apps/app.apk \
 # Pasang di emulator yang sudah berjalan
 adb install -r apps/app.apk
 
-npm test        # jalankan flow, hasilkan JUnit XML + artefak debug
+npm test        # jalankan flow, hasilkan JUnit XML
 npm run report  # bangun laporan Allure
 ```
 
 **Catatan untuk pengguna Windows:** Maestro 2.8.0 di sebagian mesin Windows melaporkan `0 devices connected` walau `adb` melihat emulatornya. Penyebabnya ada di probe per-device Maestro, yang menelan galatnya sehingga tidak ada pesan yang bisa dibaca. Jalan keluarnya WSL2 atau — seperti repo ini — menjalankannya di CI Linux.
+
+## Jebakan Maestro yang dibayar di repo ini
+
+Suite ini butuh **dua belas run CI** sampai hijau. Sebelas yang pertama bukan
+kesialan — masing-masing mengajarkan satu hal, dan semuanya dicatat di sini
+supaya orang berikutnya tidak membayar ulang.
+
+**Selektor teks dicocokkan PENUH, bukan substring.** Ini akar tujuh run yang
+gagal. `"You found me"` tidak pernah cocok dengan elemen bertekskan
+`"You found me!!!"`. Selektornya regex dan tidak peka huruf besar-kecil, tapi
+harus cocok seutuhnya. Perhatikan polanya: setiap selektor yang berhasil di repo
+ini cocok utuh — `"Swipe"`, `"button-LOGIN"`, `"This button is active"`.
+
+**Pencocokan penuh yang case-insensitive bisa mengenai elemen yang salah.**
+`tapOn: "LOGIN"` mengenai tab `"Login"`, bukan tombol submit — keduanya cocok
+penuh kalau huruf besar-kecil diabaikan. Untuk tombol, pakai `content-desc`-nya
+(`button-LOGIN`); aplikasi ini menamainya `button-<Label>`.
+
+**`assertVisible` memeriksa sekali; `extendedWaitUntil` menunggu.** Setelah
+gestur yang masih mengendap, pemeriksaan sekali-tembak bisa jatuh di jendela
+yang salah. Dan `assertVisible` **tidak menerima** properti `timeout` — ia
+menolak dengan "Unknown Property".
+
+**`scrollUntilVisible` menggulir kontainer scrollable yang ditemukannya lebih
+dulu.** Di layar dengan carousel horizontal DAN pembungkus vertikal, ia bisa
+memilih yang horizontal — dan menggulir `DOWN` di dalam pager horizontal tidak
+memindahkan apa pun, sebanyak apa pun diulang. `scroll` biasa memakai gestur
+layar, bukan kontainer.
+
+**`config.yaml` wajib di dalam direktori workspace** yang di-pass ke
+`maestro test`. Di akar repo ia diabaikan, dan Maestro menolak dengan
+"Top-level directories do not contain any Flows" — pesan yang menyesatkan,
+karena flow-nya jelas ada.
+
+**`maestro check-syntax` jalan tanpa perangkat.** Kesalahan tulis YAML tidak
+perlu satu run CI untuk ketahuan. Berguna khusus di Windows, tempat Maestro
+2.8.0 melaporkan `0 devices connected` walau `adb` melihat emulatornya.
+
+### Dua jebakan yang bukan soal Maestro
+
+**`actions/cache` tidak menyimpan saat job gagal.** Langkah penyimpanannya
+adalah post-step yang dilewati. Karena suite ini merah selama flow-nya belum
+benar, cache AVD tidak pernah tersimpan sekali pun — setiap run membangun
+emulator dari nol, 5-8 menit terbuang tiap kali. Terlihat di log sebagai
+"Post Cache AVD ... skipped". Perbaikannya `actions/cache/restore` +
+`actions/cache/save` terpisah dengan `if: always()`. Sesudahnya satu run turun
+dari belasan menit menjadi **219 detik**.
+
+**Alat ukur bisa mengubah yang diukur.** Flow diagnostik dengan potret di antara
+tiap guliran BERHASIL menemukan elemennya, sementara flow yang sama tanpa potret
+gagal — karena memotret memakan beberapa ratus milidetik, dan jeda itulah yang
+dibutuhkan. Kesimpulan "tiga gulir cukup" tercemar oleh instrumennya sendiri.
+
+**Dan yang paling mahal:** dump `maestro hierarchy` harus diambil **pada layar
+yang diuji**. Dump di layar home, tepat setelah aplikasi diluncurkan, tidak
+menjawab apa pun tentang layar lain — tapi keberadaannya memberi rasa berbukti
+yang keliru selama sepuluh run.
 
 ## Bagaimana laporan Allure-nya dibuat
 
@@ -91,4 +150,8 @@ allure generate hasil --clean -o allure-report
 
 Nama flow, status, dan pesan kegagalan semuanya terbawa.
 
-**Batasnya jujur:** laporannya setingkat **flow**, bukan setingkat langkah. Tangkapan layar dan rincian per perintah ada di artefak `--debug-output`, terpisah dari laporan Allure. Kalau suatu saat perlu langkah-per-langkah di dalam Allure, di situlah konverter khusus mulai berbayar — sebelum itu, tidak.
+**Batasnya jujur:** laporannya setingkat **flow**, bukan setingkat langkah.
+
+Rincian per perintah ada di tempat lain, dan letaknya sempat salah dicatat di repo ini: bukan di folder `--debug-output`, yang di CI ternyata tidak menghasilkan apa pun berguna, melainkan di `~/.maestro/tests/<stempel-waktu>/` — disalin ke artefak `maestro-debug` oleh `scripts/jalankan.sh`. Di sana ada `commands.json` yang menunjukkan bagaimana Maestro MENGURAI tiap perintah, dan itulah yang akhirnya mengungkap bahwa selektor teks menjadi `textRegex`.
+
+Kalau suatu saat perlu langkah-per-langkah di dalam Allure, di situlah konverter khusus mulai berbayar — sebelum itu, tidak.
