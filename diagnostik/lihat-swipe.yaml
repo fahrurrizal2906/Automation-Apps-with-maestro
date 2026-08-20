@@ -1,0 +1,31 @@
+# Flow DIAGNOSTIK — sementara, bukan bagian dari suite.
+#
+# Ditaruh di luar `flows/` supaya tidak ikut dihitung lulus/gagal. Tugasnya satu:
+# memotret layar Swipe di beberapa titik, supaya terlihat di mana sebenarnya
+# konten "You found me" berada.
+#
+# Dibuat setelah dua run gagal dengan "No visible element found". Menebak ketiga
+# kali tanpa melihat layarnya adalah cara termahal menyelesaikan ini.
+appId: com.wdiodemoapp
+name: Diagnostik layar swipe
+---
+- launchApp:
+    clearState: true
+
+- tapOn: "Swipe"
+- takeScreenshot: artefak/layar-1-awal
+
+- swipe:
+    direction: LEFT
+- swipe:
+    direction: LEFT
+- swipe:
+    direction: LEFT
+- takeScreenshot: artefak/layar-2-setelah-geser
+
+- scroll
+- takeScreenshot: artefak/layar-3-gulir-sekali
+
+- scroll
+- scroll
+- takeScreenshot: artefak/layar-4-gulir-bawah

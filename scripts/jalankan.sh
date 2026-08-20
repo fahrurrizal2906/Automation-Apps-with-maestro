@@ -39,6 +39,16 @@ maestro test flows/ \
 KODE=$?
 echo "::endgroup::"
 
+echo "::group::Diagnostik: potret layar Swipe"
+# SEMENTARA. Maestro 2.8.0 tidak menulis tangkapan layar sendiri di CI —
+# artefak debugnya hanya berisi info sistem. Tanpa gambar, kegagalan selektor
+# di layar Swipe hanya menyisakan satu baris pesan, dan perbaikannya jadi
+# tebak-tebakan. Flow ini dijalankan TERPISAH dari suite, jadi tidak
+# memengaruhi hitungan lulus/gagal. Dihapus begitu selektornya benar.
+maestro test diagnostik/lihat-swipe.yaml || echo "diagnostik gagal (tidak fatal)"
+ls -la artefak/*.png 2>/dev/null || echo "tidak ada tangkapan layar"
+echo "::endgroup::"
+
 echo "::group::Kumpulkan artefak debug Maestro"
 # `--debug-output` di run pertama tidak menghasilkan apa pun — artefaknya hanya
 # 3,5 KB, isinya cuma dump hierarchy yang kita ambil sendiri. Maestro menulis
