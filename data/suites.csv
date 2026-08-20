@@ -1,4 +1,4 @@
 "DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"","35258","Login dengan kredensial valid","","2026-08-20","failed","2026-08-20","","Test Suite","Login dengan kredensial valid",""
-"","25005","Isi form dan verifikasi tombol aktif","","2026-08-20","passed","2026-08-20","","Test Suite","Isi form dan verifikasi tombol aktif",""
-"","27598","Swipe kiri-kanan dan temukan konten tersembunyi","","2026-08-20","failed","2026-08-20","","Test Suite","Swipe kiri-kanan dan temukan konten tersembunyi",""
+"","22948","Login dengan kredensial valid","","2026-08-20","passed","2026-08-20","","Test Suite","Login dengan kredensial valid",""
+"","39632","Swipe kiri-kanan dan temukan konten tersembunyi","","2026-08-20","failed","2026-08-20","","Test Suite","Swipe kiri-kanan dan temukan konten tersembunyi",""
+"","25177","Isi form dan verifikasi tombol aktif","","2026-08-20","passed","2026-08-20","","Test Suite","Isi form dan verifikasi tombol aktif",""
