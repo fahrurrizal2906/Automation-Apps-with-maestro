@@ -17,9 +17,9 @@ tags:
 
 - tapOn: "Swipe"
 
-# Layar Swipe menyatakan sendiri caranya: "Swipe horizontal" untuk menelusuri
+# Layar ini menyatakan sendiri caranya: "Swipe horizontal" untuk menelusuri
 # kartu, "Or swipe vertical to find what I'm hiding" untuk konten tersembunyi.
-# Jadi dua gestur ini menguji dua hal berbeda, bukan satu rangkaian.
+# Dua gestur, dua hal berbeda.
 
 # Horizontal: kiri lalu kanan, membuktikan kedua arah bekerja.
 - swipe:
@@ -27,25 +27,27 @@ tags:
 - swipe:
     direction: RIGHT
 
-# Vertikal: inilah yang memunculkan konten tersembunyi.
+# Vertikal: `scrollUntilVisible`, dan kali ini SENDIRIAN.
 #
-# Tiga `scroll` tanpa syarat, BUKAN `scrollUntilVisible` dengan cadangan
-# bersyarat. Versi itu gagal justru karena percabangannya: `runFlow` dengan
-# `when: notVisible` tidak pernah menyala, sehingga gulirannya dilewati sama
-# sekali dan asersi jatuh pada layar yang belum digulir.
+# Riwayat kegagalannya layak dicatat, karena tiap versi salah karena sebab
+# berbeda:
 #
-# Penjelasan paling masuk akal: elemennya SUDAH ADA di pohon view sejak awal
-# (ia bagian dari scroll view, hanya di luar layar), jadi `notVisible` bernilai
-# salah walau elemennya belum terlihat. Yang mana pun sebabnya, percabangan itu
-# menciptakan jalur diam yang bisa melewati langkah penting tanpa jejak — dan
-# itu sendiri alasan cukup untuk membuangnya.
+# - Run 2 & 3: `scrollUntilVisible` dengan setelan bawaan -> "No visible element
+#   found". `visibilityPercentage` bawaannya 100, menuntut elemennya UTUH di
+#   viewport; teks itu duduk tepat di atas bilah tab.
+# - Run 4 & 5: dibungkus `optional: true` + cadangan `runFlow when: notVisible`.
+#   Percabangannya tidak pernah menyala, jadi gulirannya dilewati seluruhnya —
+#   jalur diam yang melewati langkah penting tanpa jejak.
+# - Run 7: tiga `scroll` tanpa syarat, beruntun tanpa jeda. Diagnostik yang
+#   berhasil punya potret di antara tiap gulir, dan jeda itulah bedanya.
 #
-# Tiga adalah angka yang TERBUKTI di lingkungan ini, dari tangkapan layar
-# diagnostik: emulator API 30 pada AVD tetap, dengan versi APK yang dipatok.
-# Angka tetap boleh dipakai justru karena ketiganya dipatok; di layar dengan
-# ukuran berbeda ia harus ditinjau ulang.
-- scroll
-- scroll
-- scroll
+# Jadi yang dipakai sekarang alatnya yang benar, dengan satu setelan yang
+# memang perlu diperbaiki, tanpa percabangan apa pun. `scrollUntilVisible`
+# menunggu dan mengulang sendiri — itu tugasnya.
+- scrollUntilVisible:
+    element: "You found me"
+    direction: DOWN
+    visibilityPercentage: 30
+    timeout: 40000
 
 - assertVisible: "You found me"

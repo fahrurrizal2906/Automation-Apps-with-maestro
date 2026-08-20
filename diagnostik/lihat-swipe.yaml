@@ -1,8 +1,9 @@
 # Flow DIAGNOSTIK — sementara, bukan bagian dari suite.
 #
-# Meniru PERSIS urutan di flows/swipe.yaml, dengan potret di tiap tahap. Kalau
-# flow-nya masih gagal, gambar inilah yang menunjukkan tahap mana yang
-# kehilangan elemennya — bukan tebakan berikutnya.
+# Meniru urutan flows/swipe.yaml, dengan potret SETELAH SETIAP guliran. Tujuannya
+# menjawab satu pertanyaan yang belum terjawab: berapa gulir yang sebenarnya
+# dibutuhkan, dan apakah gulir beruntun tanpa jeda memindahkan sejauh gulir
+# yang diselingi jeda.
 appId: com.wdiodemoapp
 name: Diagnostik layar swipe
 ---
@@ -10,23 +11,19 @@ name: Diagnostik layar swipe
     clearState: true
 
 - tapOn: "Swipe"
-- takeScreenshot: artefak/tahap-1-awal
-
 - swipe:
     direction: LEFT
 - swipe:
     direction: RIGHT
-- takeScreenshot: artefak/tahap-2-kiri-lalu-kanan
-
-- swipe:
-    direction: LEFT
-- swipe:
-    direction: LEFT
-- swipe:
-    direction: LEFT
-- takeScreenshot: artefak/tahap-3-kartu-terakhir
+- takeScreenshot: artefak/g0-sebelum-gulir
 
 - scroll
+- takeScreenshot: artefak/g1
 - scroll
+- takeScreenshot: artefak/g2
 - scroll
-- takeScreenshot: artefak/tahap-4-setelah-gulir
+- takeScreenshot: artefak/g3
+- scroll
+- takeScreenshot: artefak/g4
+- scroll
+- takeScreenshot: artefak/g5
