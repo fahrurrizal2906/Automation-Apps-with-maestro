@@ -27,3 +27,11 @@ name: Diagnostik layar swipe
 - takeScreenshot: artefak/g4
 - scroll
 - takeScreenshot: artefak/g5
+
+# Uji pembeda: apakah yang salah CARA MENUNGGU-nya, bukan gulirannya.
+# Kalau potret di atas menampilkan elemennya tapi asersi di bawah ini gagal,
+# sebabnya pemeriksaan sekali-tembak. Kalau dua-duanya lolos, gulirannya cukup.
+- extendedWaitUntil:
+    visible: "You found me"
+    timeout: 20000
+- takeScreenshot: artefak/g6-setelah-asersi

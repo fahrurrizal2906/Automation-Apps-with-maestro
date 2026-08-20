@@ -60,4 +60,22 @@ tags:
 - scroll
 - waitForAnimationToEnd
 
-- assertVisible: "You found me"
+# `extendedWaitUntil`, BUKAN `assertVisible`.
+#
+# Inilah satu hal yang belum pernah diuji sepanjang delapan run sebelumnya, dan
+# seharusnya dicoba paling awal: `assertVisible` memeriksa SEKALI, tepat pada
+# saat ia dijalankan. Kalau guliran terakhir masih mengendap beberapa ratus
+# milidetik, pemeriksaan itu jatuh di jendela yang salah dan flow gagal —
+# padahal elemennya tiba sesaat kemudian.
+#
+# Bukti kuat ke arah itu: diagnostik dengan lima gulir yang sama MENAMPILKAN
+# elemennya di tangkapan layar, sementara flow dengan lima gulir yang sama
+# melaporkan "Assertion is false". Bedanya cuma satu — potret memakan waktu,
+# dan waktu itulah yang dibutuhkan.
+#
+# Dua flow lain yang hijau sejak awal (login, form) keduanya memakai
+# `extendedWaitUntil`. Pola yang sudah bekerja di sana semestinya saya pakai di
+# sini sejak awal, alih-alih memutar-mutar strategi guliran.
+- extendedWaitUntil:
+    visible: "You found me"
+    timeout: 20000
