@@ -32,6 +32,6 @@ name: Diagnostik layar swipe
 # Kalau potret di atas menampilkan elemennya tapi asersi di bawah ini gagal,
 # sebabnya pemeriksaan sekali-tembak. Kalau dua-duanya lolos, gulirannya cukup.
 - extendedWaitUntil:
-    visible: "You found me"
+    visible: "You found me!!!"
     timeout: 20000
 - takeScreenshot: artefak/g6-setelah-asersi

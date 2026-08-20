@@ -60,6 +60,20 @@ tags:
 - scroll
 - waitForAnimationToEnd
 
+# TEKSNYA UTUH: "You found me!!!" — lengkap dengan tiga tanda seru.
+#
+# Ini akar sebenarnya dari tujuh run yang gagal, dan asumsi saya keliru sejak
+# awal: selektor teks Maestro adalah regex yang DICOCOKKAN PENUH, bukan
+# substring. Dump hierarchy pada layar Swipe membuktikan elemennya selalu ada —
+# `text: "You found me!!!"`, bounds [35,531][285,550], jelas di dalam layar —
+# sementara yang dicari `"You found me"` tanpa tanda serunya, dan itu tidak
+# pernah cocok penuh.
+#
+# Polanya konsisten di seluruh proyek ini, dan seharusnya saya kenali lebih
+# awal: setiap selektor yang BERHASIL cocok utuh ("Swipe", "button-LOGIN",
+# "This button is active", "You are logged in!"), dan setiap yang GAGAL tidak
+# — entah salah huruf ("You Found me!!!") atau hanya potongan.
+#
 # `extendedWaitUntil`, BUKAN `assertVisible`.
 #
 # Inilah satu hal yang belum pernah diuji sepanjang delapan run sebelumnya, dan
@@ -77,5 +91,5 @@ tags:
 # `extendedWaitUntil`. Pola yang sudah bekerja di sana semestinya saya pakai di
 # sini sejak awal, alih-alih memutar-mutar strategi guliran.
 - extendedWaitUntil:
-    visible: "You found me"
+    visible: "You found me!!!"
     timeout: 20000
