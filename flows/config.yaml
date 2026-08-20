@@ -1,0 +1,15 @@
+# Konfigurasi workspace Maestro.
+#
+# Berkas ini WAJIB berada di DALAM direktori yang di-pass ke `maestro test`
+# (di sini `flows/`), bukan di akar repo. Ditaruh di akar, ia diabaikan dan
+# Maestro menolak dengan "Top-level directories do not contain any Flows" —
+# pesan yang menyesatkan, karena flow-nya jelas ada.
+#
+# Daftar flow dituliskan eksplisit, bukan pola `*.yaml`. Eksplisit lebih jelas
+# dibaca, dan urutannya menjadi urutan eksekusi.
+appId: com.wdiodemoapp
+
+flows:
+  - login.yaml
+  - form.yaml
+  - swipe.yaml

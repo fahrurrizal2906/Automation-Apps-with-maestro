@@ -1,0 +1,38 @@
+# Pengisian form: input teks, switch, dropdown, dan tombol.
+#
+# Skenario yang sama dengan form.feature di repo WDIO, supaya keduanya bisa
+# dibandingkan langsung: alat berbeda, perilaku yang diuji identik.
+appId: com.wdiodemoapp
+name: Isi form dan verifikasi tombol aktif
+tags:
+  - form
+  - regression
+---
+- launchApp:
+    clearState: true
+
+- tapOn: "Forms"
+
+- tapOn: "text-input"
+- inputText: "Hello world"
+- hideKeyboard
+- assertVisible: "Hello world"
+
+- tapOn: "switch"
+
+# Dropdown memakai resource-id, bukan content-desc — jadi selektornya `id`.
+- tapOn:
+    id: "text_input"
+- tapOn: "Appium is awesome"
+
+# Tombol "Active" ada di bawah lipatan; digulirkan dulu sampai terlihat.
+- scrollUntilVisible:
+    element: "button-Active"
+    direction: DOWN
+- tapOn: "button-Active"
+
+- extendedWaitUntil:
+    visible: "This button is active"
+    timeout: 15000
+
+- tapOn: "OK"

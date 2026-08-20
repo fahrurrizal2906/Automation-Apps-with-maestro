@@ -1,0 +1,33 @@
+# Gestur swipe dan konten tersembunyi.
+#
+# Flow ini adalah alasan paling jelas memakai Maestro. Perilaku yang SAMA di
+# repo WDIO menuntut sekitar 60 baris `driver.performActions` — menghitung
+# koordinat dari `getLocation()` dan `getSize()`, menyusun rangkaian
+# pointerMove/pointerDown/pause/pointerUp, lalu `releaseActions()`.
+#
+# Di sini: satu baris per gestur.
+appId: com.wdiodemoapp
+name: Swipe kiri-kanan dan temukan konten tersembunyi
+tags:
+  - swipe
+  - regression
+---
+- launchApp:
+    clearState: true
+
+- tapOn: "Swipe"
+
+- swipe:
+    direction: LEFT
+- swipe:
+    direction: LEFT
+- swipe:
+    direction: RIGHT
+
+# Konten tersembunyi ada di dasar layar; Maestro menggulir sampai menemukannya.
+- scrollUntilVisible:
+    element: "You Found me!!!"
+    direction: DOWN
+    timeout: 20000
+
+- assertVisible: "You Found me!!!"

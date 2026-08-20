@@ -1,0 +1,16 @@
+{
+  "name": "automation-apps-with-maestro",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mobile automation testing untuk Android dengan Maestro, laporan Allure dari JUnit XML",
+  "scripts": {
+    "test": "maestro test flows/ --format junit --output hasil/TEST-maestro.xml --debug-output artefak/debug",
+    "report": "allure generate hasil --clean -o allure-report",
+    "report:open": "allure open allure-report",
+    "clean": "rimraf hasil artefak allure-report"
+  },
+  "devDependencies": {
+    "allure-commandline": "^2.34.1",
+    "rimraf": "^5.0.5"
+  }
+}

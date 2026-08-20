@@ -1,0 +1,36 @@
+# Login dengan kredensial valid.
+#
+# Asersinya pada TEKS TAMPAK ("You are logged in!"), bukan pada resource-id.
+# Itu pilihan sadar: teks adalah yang benar-benar dilihat pengguna, dan
+# pencocokan teks Maestro juga membaca label aksesibilitas — jadi satu selektor
+# menjangkau keduanya.
+appId: com.wdiodemoapp
+name: Login dengan kredensial valid
+tags:
+  - login
+  - smoke
+---
+- launchApp:
+    clearState: true
+
+- tapOn: "Login"
+
+# "input-email" dan "input-password" adalah content-desc field-nya.
+- tapOn: "input-email"
+- inputText: "khabibfahrurrizal@gmail.com"
+- hideKeyboard
+
+- tapOn: "input-password"
+- inputText: "Password"
+- hideKeyboard
+
+- tapOn: "LOGIN"
+
+# `extendedWaitUntil`, BUKAN `assertVisible` dengan timeout.
+# `assertVisible` tidak menerima properti `timeout` — Maestro menolaknya dengan
+# "Unknown Property: timeout". Ini satu-satunya cara menunggu lebih lama.
+- extendedWaitUntil:
+    visible: "You are logged in!"
+    timeout: 15000
+
+- tapOn: "OK"

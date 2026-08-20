@@ -1,0 +1,22 @@
+# Dependensi
+node_modules/
+
+# APK aplikasi yang diuji.
+#
+# TIDAK di-commit: ukurannya 104 MB, di atas batas 100 MB yang diterima GitHub,
+# jadi repo yang memuatnya tidak bisa di-push. Ia juga aplikasi demo publik —
+# CI mengunduhnya sendiri, dan caranya ada di README.
+apps/
+
+# Keluaran run: hasil JUnit, artefak debug, laporan Allure. Semuanya
+# dibangkitkan ulang tiap eksekusi.
+hasil/
+artefak/
+allure-report/
+allure-results/
+.maestro/
+
+# Log & artefak lokal
+*.log
+.DS_Store
+Thumbs.db
