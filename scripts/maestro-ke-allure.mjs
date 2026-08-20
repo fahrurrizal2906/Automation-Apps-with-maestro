@@ -151,7 +151,7 @@ function cariLampiran(dir, keluar = []) {
   for (const nama of readdirSync(dir)) {
     const p = join(dir, nama)
     if (statSync(p).isDirectory()) cariLampiran(p, keluar)
-    else if (['.png', '.jpg', '.log', '.txt'].includes(extname(nama).toLowerCase())) {
+    else if (['.png', '.jpg', '.mp4', '.log', '.txt'].includes(extname(nama).toLowerCase())) {
       keluar.push(p)
     }
   }
@@ -162,6 +162,8 @@ function tipeMime(p) {
   const e = extname(p).toLowerCase()
   if (e === '.png') return 'image/png'
   if (e === '.jpg') return 'image/jpeg'
+  // Allure merender video/mp4 sebagai pemutar di dalam badan test.
+  if (e === '.mp4') return 'video/mp4'
   return 'text/plain'
 }
 

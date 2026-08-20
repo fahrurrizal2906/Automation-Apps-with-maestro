@@ -43,12 +43,48 @@ echo "::group::Jalankan flow Maestro"
 # dengan commands.json — bahan untuk scripts/maestro-ke-allure.mjs.
 #
 # `config.yaml` dilewati: ia konfigurasi workspace, bukan flow.
+mkdir -p artefak/video
+
 GAGAL=0
 for berkas in flows/*.yaml; do
   [ "$(basename "$berkas")" = "config.yaml" ] && continue
   nama=$(basename "$berkas" .yaml)
   echo "--- $nama ---"
+
+  # Rekam layar selama flow berjalan.
+  #
+  # Maestro sendiri tidak merekam video di jalur ini, jadi yang dipakai
+  # `adb shell screenrecord` — bagian dari Android, jadi tidak menambah
+  # dependensi. Batasnya: maksimum 180 detik per rekaman (flow di sini ~25
+  # detik), tanpa audio, dan berkasnya baru lengkap setelah proses berhenti
+  # dengan RAPI. Karena itu penghentiannya pakai SIGINT, bukan kill paksa —
+  # kill paksa meninggalkan MP4 tanpa moov atom, yang tidak bisa diputar.
+  #
+  # Seluruh langkah perekaman dibuat TIDAK FATAL. Video itu alat bantu baca
+  # laporan; kegagalan merekam tidak boleh menggagalkan pengujiannya.
+  adb shell "screenrecord --bit-rate 2000000 /sdcard/rekaman.mp4" &
+  PID_REKAM=$!
+  sleep 1
+
   maestro test "$berkas" --format junit --output "hasil/TEST-$nama.xml" || GAGAL=1
+
+  adb shell pkill -SIGINT screenrecord >/dev/null 2>&1 || true
+  wait "$PID_REKAM" 2>/dev/null || true
+  sleep 2 # beri waktu berkas MP4 ditutup rapi di perangkat
+
+  if adb pull /sdcard/rekaman.mp4 "artefak/video/$nama.mp4" >/dev/null 2>&1; then
+    echo "video: artefak/video/$nama.mp4 ($(stat -c%s "artefak/video/$nama.mp4" 2>/dev/null || echo 0) byte)"
+    # Disalin ke folder debug flow yang BARU SAJA dibuat, supaya konverter
+    # melampirkannya tanpa perlu memetakan nama berkas ke nama flow. Flow
+    # dijalankan berurutan, jadi folder terbaru adalah milik flow ini.
+    DIR_FLOW=$(ls -td "$HOME"/.maestro/tests/*/*/ 2>/dev/null | head -1)
+    if [ -n "$DIR_FLOW" ]; then
+      cp "artefak/video/$nama.mp4" "$DIR_FLOW/rekaman-$nama.mp4" || true
+    fi
+  else
+    echo "video $nama tidak berhasil diambil (tidak fatal)"
+  fi
+  adb shell rm -f /sdcard/rekaman.mp4 >/dev/null 2>&1 || true
 done
 echo "::endgroup::"
 

@@ -156,8 +156,30 @@ npm run report     # konversi + bangun laporan
 ```
 
 Hasilnya laporan berisi **langkah per perintah** (dengan status dan durasi
-masing-masing), **tangkapan layar**, dan pesan galat Maestro yang sebenarnya —
-termasuk `debugMessage`-nya, yang memuat dugaan sebab dari Maestro sendiri.
+masing-masing), **rekaman video**, **tangkapan layar**, dan pesan galat Maestro
+yang sebenarnya — termasuk `debugMessage`-nya, yang memuat dugaan sebab dari
+Maestro sendiri.
+
+### Rekaman video
+
+Tiap flow direkam dengan `adb shell screenrecord` dan dilampirkan sebagai
+`video/mp4`, yang dirender Allure sebagai pemutar di dalam badan test.
+
+Dipakai `screenrecord`, bukan fasilitas Maestro, karena ia bagian dari Android
+sendiri — tidak menambah dependensi apa pun. Tiga hal yang perlu diketahui:
+
+- Batas **180 detik** per rekaman. Flow di sini sekitar 25 detik, jadi aman;
+  flow yang lebih panjang harus dipecah.
+- Penghentiannya memakai **SIGINT**, bukan kill paksa. Kill paksa meninggalkan
+  MP4 tanpa moov atom — berkasnya ada, ukurannya wajar, tapi tidak bisa
+  diputar sama sekali.
+- Seluruh langkah perekaman dibuat **tidak fatal**. Video itu alat bantu
+  membaca laporan; gagal merekam tidak boleh menggagalkan pengujiannya.
+
+Maestro juga menyimpan tangkapan layar pada langkah yang GAGAL (mis.
+`step-018-assertCondition-You_found_me.png`), dan itu ikut terlampir. Jadi
+kegagalan punya dua bukti visual sekaligus: rekaman jalannya, dan potret
+tepat pada saat berhenti.
 
 Tiga hal yang membuat konversi ini bekerja, dan ketiganya sempat menggagalkannya:
 
