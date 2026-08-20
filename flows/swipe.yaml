@@ -17,16 +17,29 @@ tags:
 
 - tapOn: "Swipe"
 
-# Carousel-nya horizontal: digeser sampai kartu terakhir dulu, baru kontennya
-# bisa dicapai dengan menggulir ke bawah.
-- swipe:
-    direction: LEFT
-- swipe:
-    direction: LEFT
+# URUTANNYA PENTING, dan ini pelajaran dari run 4.
+#
+# Versi sebelumnya menggeser LEFT tiga kali lalu RIGHT sekali. Hasilnya:
+# "Assertion is false" — flow sampai ke asersi, tapi elemennya tidak di sana.
+# Padahal diagnostik yang hanya menggeser LEFT tiga kali MENEMUKANNYA.
+#
+# Sebabnya: "You found me!!!" adalah kartu TERAKHIR carousel, bukan konten
+# terpisah di bawahnya. Geser RIGHT mengembalikan carousel satu kartu, jadi
+# tepat memindahkannya keluar layar lagi.
+#
+# Jadi RIGHT diuji LEBIH DULU — geser kanan-kiri di awal membuktikan kedua arah
+# gestur bekerja — lalu perjalanan ke kartu terakhir dilakukan tanpa diganggu.
 - swipe:
     direction: LEFT
 - swipe:
     direction: RIGHT
+
+- swipe:
+    direction: LEFT
+- swipe:
+    direction: LEFT
+- swipe:
+    direction: LEFT
 
 # Dua strategi, karena `scrollUntilVisible` sendirian gagal dua run berturut.
 #

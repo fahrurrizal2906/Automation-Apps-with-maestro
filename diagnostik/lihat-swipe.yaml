@@ -1,11 +1,8 @@
 # Flow DIAGNOSTIK — sementara, bukan bagian dari suite.
 #
-# Ditaruh di luar `flows/` supaya tidak ikut dihitung lulus/gagal. Tugasnya satu:
-# memotret layar Swipe di beberapa titik, supaya terlihat di mana sebenarnya
-# konten "You found me" berada.
-#
-# Dibuat setelah dua run gagal dengan "No visible element found". Menebak ketiga
-# kali tanpa melihat layarnya adalah cara termahal menyelesaikan ini.
+# Meniru PERSIS urutan di flows/swipe.yaml, dengan potret di tiap tahap. Kalau
+# flow-nya masih gagal, gambar inilah yang menunjukkan tahap mana yang
+# kehilangan elemennya — bukan tebakan berikutnya.
 appId: com.wdiodemoapp
 name: Diagnostik layar swipe
 ---
@@ -13,7 +10,13 @@ name: Diagnostik layar swipe
     clearState: true
 
 - tapOn: "Swipe"
-- takeScreenshot: artefak/layar-1-awal
+- takeScreenshot: artefak/tahap-1-awal
+
+- swipe:
+    direction: LEFT
+- swipe:
+    direction: RIGHT
+- takeScreenshot: artefak/tahap-2-kiri-lalu-kanan
 
 - swipe:
     direction: LEFT
@@ -21,11 +24,9 @@ name: Diagnostik layar swipe
     direction: LEFT
 - swipe:
     direction: LEFT
-- takeScreenshot: artefak/layar-2-setelah-geser
-
-- scroll
-- takeScreenshot: artefak/layar-3-gulir-sekali
+- takeScreenshot: artefak/tahap-3-kartu-terakhir
 
 - scroll
 - scroll
-- takeScreenshot: artefak/layar-4-gulir-bawah
+- scroll
+- takeScreenshot: artefak/tahap-4-setelah-gulir
