@@ -24,7 +24,17 @@ tags:
 - inputText: "Password"
 - hideKeyboard
 
-- tapOn: "LOGIN"
+# `button-LOGIN`, BUKAN teks "LOGIN".
+#
+# Run pertama gagal di sini: "Assertion is false: You are logged in! is visible".
+# Sebabnya bukan login yang ditolak — form-nya tidak pernah terkirim. Pencocokan
+# teks Maestro tidak peka huruf besar-kecil, jadi "LOGIN" juga cocok dengan tab
+# "Login" di bilah bawah, dan ketukannya jatuh ke tab itu.
+#
+# Nama content-desc mengikuti pola yang sudah TERBUKTI di form.yaml, satu-satunya
+# flow yang lulus di run pertama: tombolnya bernama `button-Active` di sana, jadi
+# `button-<Label>` adalah konvensi aplikasi ini.
+- tapOn: "button-LOGIN"
 
 # `extendedWaitUntil`, BUKAN `assertVisible` dengan timeout.
 # `assertVisible` tidak menerima properti `timeout` — Maestro menolaknya dengan

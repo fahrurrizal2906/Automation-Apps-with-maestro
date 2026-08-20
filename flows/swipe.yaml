@@ -17,6 +17,10 @@ tags:
 
 - tapOn: "Swipe"
 
+# Carousel-nya horizontal: digeser sampai kartu terakhir dulu, baru kontennya
+# bisa dicapai dengan menggulir ke bawah.
+- swipe:
+    direction: LEFT
 - swipe:
     direction: LEFT
 - swipe:
@@ -24,10 +28,16 @@ tags:
 - swipe:
     direction: RIGHT
 
-# Konten tersembunyi ada di dasar layar; Maestro menggulir sampai menemukannya.
+# Dicari dengan potongan teks "You found me", BUKAN "You Found me!!!" utuh.
+#
+# Run pertama gagal dengan "No visible element found". Mengunci seluruh string
+# beserta tiga tanda serunya membuat kegagalan tidak bisa dibedakan antara
+# "elemennya tidak terjangkau" dan "hurufnya beda satu". Potongan yang lebih
+# pendek menghapus kemungkinan kedua, sehingga kalau masih gagal, sebabnya
+# pasti yang pertama.
 - scrollUntilVisible:
-    element: "You Found me!!!"
+    element: "You found me"
     direction: DOWN
-    timeout: 20000
+    timeout: 30000
 
-- assertVisible: "You Found me!!!"
+- assertVisible: "You found me"

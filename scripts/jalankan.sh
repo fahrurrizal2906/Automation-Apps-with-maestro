@@ -39,6 +39,20 @@ maestro test flows/ \
 KODE=$?
 echo "::endgroup::"
 
+echo "::group::Kumpulkan artefak debug Maestro"
+# `--debug-output` di run pertama tidak menghasilkan apa pun — artefaknya hanya
+# 3,5 KB, isinya cuma dump hierarchy yang kita ambil sendiri. Maestro menulis
+# tangkapan layar dan hierarchy saat gagal ke ~/.maestro/tests/<timestamp>/,
+# jadi folder itulah yang harus disalin. Tanpa ini, kegagalan selektor hanya
+# menyisakan satu baris pesan tanpa gambaran layarnya.
+if [ -d "$HOME/.maestro/tests" ]; then
+  cp -r "$HOME/.maestro/tests" artefak/maestro-tests || true
+  echo "disalin: $(find artefak/maestro-tests -type f | wc -l) berkas"
+else
+  echo "~/.maestro/tests tidak ada"
+fi
+echo "::endgroup::"
+
 echo "Maestro keluar dengan kode $KODE"
 echo "$KODE" > hasil/kode-keluar.txt
 
