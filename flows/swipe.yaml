@@ -27,27 +27,37 @@ tags:
 - swipe:
     direction: RIGHT
 
-# Vertikal: `scrollUntilVisible`, dan kali ini SENDIRIAN.
+# Vertikal: `scroll` biasa dengan JEDA YANG DISENGAJA di antaranya.
 #
-# Riwayat kegagalannya layak dicatat, karena tiap versi salah karena sebab
-# berbeda:
+# `scrollUntilVisible` sudah dicoba empat kali dan tidak pernah berhasil di
+# layar ini — termasuk sendirian dengan `visibilityPercentage: 30` dan timeout
+# 40 detik (run 8, "No visible element found"). Sebabnya hampir pasti: ia
+# menggulir kontainer scrollable yang ditemukannya lebih dulu, dan di layar ini
+# yang pertama adalah CAROUSEL HORIZONTAL. Menggulir "DOWN" di dalam pager
+# horizontal tidak memindahkan apa pun, sebanyak apa pun diulang.
 #
-# - Run 2 & 3: `scrollUntilVisible` dengan setelan bawaan -> "No visible element
-#   found". `visibilityPercentage` bawaannya 100, menuntut elemennya UTUH di
-#   viewport; teks itu duduk tepat di atas bilah tab.
-# - Run 4 & 5: dibungkus `optional: true` + cadangan `runFlow when: notVisible`.
-#   Percabangannya tidak pernah menyala, jadi gulirannya dilewati seluruhnya —
-#   jalur diam yang melewati langkah penting tanpa jejak.
-# - Run 7: tiga `scroll` tanpa syarat, beruntun tanpa jeda. Diagnostik yang
-#   berhasil punya potret di antara tiap gulir, dan jeda itulah bedanya.
+# `scroll` biasa memakai gestur layar, bukan kontainer, jadi ia menggulir
+# pembungkus vertikalnya. Terbukti lewat tangkapan layar: lima gulir membawa
+# "You found me!!!" ke layar.
 #
-# Jadi yang dipakai sekarang alatnya yang benar, dengan satu setelan yang
-# memang perlu diperbaiki, tanpa percabangan apa pun. `scrollUntilVisible`
-# menunggu dan mengulang sendiri — itu tugasnya.
-- scrollUntilVisible:
-    element: "You found me"
-    direction: DOWN
-    visibilityPercentage: 30
-    timeout: 40000
+# `waitForAnimationToEnd` di antara tiap gulir BUKAN hiasan. Versi run 7
+# memakai tiga gulir beruntun tanpa jeda dan gagal, sementara diagnostik yang
+# berhasil punya potret di antaranya — dan potret itu memberi jeda settle
+# beberapa ratus milidetik. Artinya bukti "tiga gulir cukup" tercemar oleh alat
+# ukurnya sendiri: yang dipasang untuk mengamati justru mengubah yang diamati.
+# Di sini jedanya dinyatakan sebagai maksud, bukan efek samping.
+#
+# Lima gulir, bukan tiga: menggulir melewati dasar tidak merugikan (scroll view
+# berhenti sendiri di ujung), sedangkan kurang satu gulir menggagalkan flow.
+- scroll
+- waitForAnimationToEnd
+- scroll
+- waitForAnimationToEnd
+- scroll
+- waitForAnimationToEnd
+- scroll
+- waitForAnimationToEnd
+- scroll
+- waitForAnimationToEnd
 
 - assertVisible: "You found me"
