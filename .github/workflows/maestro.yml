@@ -70,8 +70,18 @@ jobs:
       - name: Versi Maestro
         run: maestro --version
 
-      - name: Cache AVD
-        uses: actions/cache@v4
+      # DIPISAH restore/save, bukan `actions/cache` biasa.
+      #
+      # Dengan `actions/cache`, langkah penyimpanannya berjalan sebagai post-step
+      # yang DILEWATI ketika job gagal. Suite ini memang gagal selama flow-nya
+      # belum benar — akibatnya cache tidak pernah tersimpan, dan SETIAP run
+      # membangun ulang AVD dari nol: 5-8 menit terbuang, tiap kali. Terlihat di
+      # log sebagai "Post Cache AVD ... skipped".
+      #
+      # Versi terpisah menyimpan dengan `if: always()`, jadi emulator yang sudah
+      # dibangun tetap dipakai ulang walau test-nya merah.
+      - name: Pulihkan cache AVD
+        uses: actions/cache/restore@v4
         id: cache-avd
         with:
           path: |
@@ -92,6 +102,15 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: echo "AVD dibuat dan disimpan ke cache"
+
+      - name: Simpan cache AVD
+        if: always() && steps.cache-avd.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}
 
       - name: Jalankan flow Maestro di emulator
         uses: reactivecircus/android-emulator-runner@v2
