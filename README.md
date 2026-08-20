@@ -4,6 +4,10 @@ Mobile automation testing untuk Android dengan **Maestro**, dijalankan otomatis 
 
 Aplikasi yang diuji adalah **WebdriverIO Demo App** (`com.wdiodemoapp`) — aplikasi demo terbuka, jadi siapa pun bisa menjalankan suite ini dan memverifikasi hasilnya sendiri.
 
+> **Baru mulai dengan Maestro?** [`docs/PANDUAN.md`](docs/PANDUAN.md) memuat
+> panduan lengkap dari pemasangan sampai laporan Allure terbit — termasuk setiap
+> jebakan yang memakan waktu saat membangun repo ini.
+
 ## Kenapa repo ini ada di samping repo WDIO
 
 Skenarionya **sengaja sama** dengan [Automation-apps-with-WDIO-cucumber](https://github.com/fahrurrizal2906/Automation-apps-with-WDIO-cucumber): aplikasi yang sama, perilaku yang sama, alat yang berbeda. Yang bisa dibandingkan langsung adalah biaya menuliskannya.
