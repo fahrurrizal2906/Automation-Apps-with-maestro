@@ -17,64 +17,35 @@ tags:
 
 - tapOn: "Swipe"
 
-# URUTANNYA PENTING, dan ini pelajaran dari run 4.
-#
-# Versi sebelumnya menggeser LEFT tiga kali lalu RIGHT sekali. Hasilnya:
-# "Assertion is false" — flow sampai ke asersi, tapi elemennya tidak di sana.
-# Padahal diagnostik yang hanya menggeser LEFT tiga kali MENEMUKANNYA.
-#
-# Sebabnya: "You found me!!!" adalah kartu TERAKHIR carousel, bukan konten
-# terpisah di bawahnya. Geser RIGHT mengembalikan carousel satu kartu, jadi
-# tepat memindahkannya keluar layar lagi.
-#
-# Jadi RIGHT diuji LEBIH DULU — geser kanan-kiri di awal membuktikan kedua arah
-# gestur bekerja — lalu perjalanan ke kartu terakhir dilakukan tanpa diganggu.
+# Layar Swipe menyatakan sendiri caranya: "Swipe horizontal" untuk menelusuri
+# kartu, "Or swipe vertical to find what I'm hiding" untuk konten tersembunyi.
+# Jadi dua gestur ini menguji dua hal berbeda, bukan satu rangkaian.
+
+# Horizontal: kiri lalu kanan, membuktikan kedua arah bekerja.
 - swipe:
     direction: LEFT
 - swipe:
     direction: RIGHT
 
-- swipe:
-    direction: LEFT
-- swipe:
-    direction: LEFT
-- swipe:
-    direction: LEFT
-
-# Dua strategi, karena `scrollUntilVisible` sendirian gagal dua run berturut.
+# Vertikal: inilah yang memunculkan konten tersembunyi.
 #
-# Diagnostik membuktikan elemennya ADA dan terjangkau: tiga perintah `scroll`
-# biasa membawanya ke layar, dan tangkapan layarnya menunjukkan teks
-# "You found me!!!" jelas terbaca. Jadi yang salah bukan jangkauannya,
-# melainkan cara mencarinya.
+# Tiga `scroll` tanpa syarat, BUKAN `scrollUntilVisible` dengan cadangan
+# bersyarat. Versi itu gagal justru karena percabangannya: `runFlow` dengan
+# `when: notVisible` tidak pernah menyala, sehingga gulirannya dilewati sama
+# sekali dan asersi jatuh pada layar yang belum digulir.
 #
-# Dua sebab paling mungkin, dan keduanya ditangani di sini sekaligus:
+# Penjelasan paling masuk akal: elemennya SUDAH ADA di pohon view sejak awal
+# (ia bagian dari scroll view, hanya di luar layar), jadi `notVisible` bernilai
+# salah walau elemennya belum terlihat. Yang mana pun sebabnya, percabangan itu
+# menciptakan jalur diam yang bisa melewati langkah penting tanpa jejak — dan
+# itu sendiri alasan cukup untuk membuangnya.
 #
-# 1. `visibilityPercentage` bawaannya 100 — elemennya harus UTUH di dalam
-#    viewport. Teks itu duduk tepat di atas bilah tab, jadi sebagian batasnya
-#    bisa terhitung tertutup. Diturunkan ke 30.
-#
-# 2. `scrollUntilVisible` menggulir kontainer scrollable yang ia temukan lebih
-#    dulu. Di layar ini ada DUA: carousel horizontal dan pembungkus vertikal.
-#    Kalau yang terpilih carousel-nya, menggulir "DOWN" di dalamnya tidak
-#    memindahkan apa pun.
-#
-# Karena itu strategi utamanya ditandai `optional: true` — kalau ia tidak
-# menemukan apa pun, flow lanjut ke `scroll` biasa yang sudah TERBUKTI bekerja.
-# Yang menjadi penentu lulus atau tidak tetap satu: `assertVisible` di akhir.
-- scrollUntilVisible:
-    element: "You found me"
-    direction: DOWN
-    visibilityPercentage: 30
-    timeout: 30000
-    optional: true
-
-- runFlow:
-    when:
-      notVisible: "You found me"
-    commands:
-      - scroll
-      - scroll
-      - scroll
+# Tiga adalah angka yang TERBUKTI di lingkungan ini, dari tangkapan layar
+# diagnostik: emulator API 30 pada AVD tetap, dengan versi APK yang dipatok.
+# Angka tetap boleh dipakai justru karena ketiganya dipatok; di layar dengan
+# ukuran berbeda ia harus ditinjau ulang.
+- scroll
+- scroll
+- scroll
 
 - assertVisible: "You found me"
