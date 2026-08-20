@@ -1,4 +1,4 @@
 "DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"","15918","Swipe kiri-kanan dan temukan konten tersembunyi","","2026-08-20","passed","2026-08-20","","Test Suite","Swipe kiri-kanan dan temukan konten tersembunyi",""
-"","22731","Login dengan kredensial valid","","2026-08-20","passed","2026-08-20","","Test Suite","Login dengan kredensial valid",""
-"","24486","Isi form dan verifikasi tombol aktif","","2026-08-20","passed","2026-08-20","","Test Suite","Isi form dan verifikasi tombol aktif",""
+"","24256","Isi form dan verifikasi tombol aktif","","2026-08-20","passed","2026-08-20","","Maestro Android","",""
+"","23366","Login dengan kredensial valid","","2026-08-20","passed","2026-08-20","","Maestro Android","",""
+"","15433","Swipe kiri-kanan dan temukan konten tersembunyi","","2026-08-20","passed","2026-08-20","","Maestro Android","",""
