@@ -1,0 +1,70 @@
+08:57:53.744 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+08:57:53.747 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+08:57:53.748 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+08:57:53.748 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+08:57:53.749 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "com.wdiodemoapp" with clear state RUNNING
+08:57:53.749 [ INFO] maestro.Maestro.clearAppState$lambda$8: Clearing app state com.wdiodemoapp
+08:57:54.469 [ INFO] maestro.Maestro.launchApp$lambda$5: Launching app com.wdiodemoapp
+08:57:54.469 [ INFO] maestro.Maestro.launchApp$lambda$5: Stopping com.wdiodemoapp app during launch
+08:57:54.523 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "com.wdiodemoapp" with clear state COMPLETED
+08:57:54.525 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Forms" RUNNING
+08:57:55.450 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Forms, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[166,621][206,628], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=166, y=621, width=40, height=7))
+08:57:56.749 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:57:56.753 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (186, 624) using hierarchy based logic for wait
+08:57:57.929 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:57:57.929 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Forms" COMPLETED
+08:57:57.929 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "text-input" RUNNING
+08:57:58.031 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Type something, accessibilityText=text-input, hintText=Type something, ignoreBoundsFiltering=false, resource-id=RNE__Input__text-input, clickable=true, bounds=[50,231][270,271], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.EditText, important-for-accessibility=true, error=}, children=[], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=50, y=231, width=220, height=40))
+08:57:59.259 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:57:59.261 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (160, 251) using hierarchy based logic for wait
+08:58:01.365 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:58:01.366 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "text-input" COMPLETED
+08:58:01.366 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Input text Hello world RUNNING
+08:58:01.367 [ INFO] maestro.Maestro.inputText: Inputting text: Hello world
+08:58:03.329 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Input text Hello world COMPLETED
+08:58:03.329 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Hide Keyboard RUNNING
+08:58:03.330 [ INFO] maestro.Maestro.hideKeyboard$lambda$12: Hiding Keyboard
+08:58:04.606 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Hide Keyboard COMPLETED
+08:58:04.606 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Hello world" is visible RUNNING
+08:58:04.640 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Hello world" is visible COMPLETED
+08:58:04.640 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "switch" RUNNING
+08:58:04.688 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=, accessibilityText=switch, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=true, bounds=[50,426][96,453], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.Switch, important-for-accessibility=true, error=}, children=[], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=50, y=426, width=46, height=27))
+08:58:05.900 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:58:05.901 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (73, 439) using hierarchy based logic for wait
+08:58:06.750 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:58:06.751 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "switch" COMPLETED
+08:58:06.751 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on id: text_input RUNNING
+08:58:06.813 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Select an item..., accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=text_input, clickable=true, bounds=[50,525][270,565], enabled=false, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.EditText, important-for-accessibility=true, error=}, children=[], clickable=true, enabled=false, focused=false, checked=false, selected=false), bounds=Bounds(x=50, y=525, width=220, height=40))
+08:58:08.025 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:58:08.026 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (160, 545) using hierarchy based logic for wait
+08:58:08.847 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:58:08.848 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on id: text_input COMPLETED
+08:58:08.848 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Appium is awesome" RUNNING
+08:58:08.862 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Appium is awesome, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=android:id/text1, clickable=true, bounds=[16,332][304,386], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.CheckedTextView, important-for-accessibility=true, error=}, children=[], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=16, y=332, width=288, height=54))
+08:58:10.116 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:58:10.117 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (160, 359) using hierarchy based logic for wait
+08:58:10.857 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:58:10.857 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Appium is awesome" COMPLETED
+08:58:10.858 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Scrolling DOWN until "button-Active" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled RUNNING
+08:58:11.589 [ WARN] maestro.orchestra.Orchestra.scrollUntilVisible: Error: maestro.MaestroException$ElementNotFound: Element not found: Text matching regex: button-Active
+08:58:11.632 [ INFO] maestro.Maestro.swipeFromCenter: Swiping UP from center
+08:58:13.248 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Scrolling try count: 0, DeviceWidth: 320, DeviceWidth: 640
+08:58:13.249 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Element bounds: Bounds(x=30, y=445, width=125, height=50)
+08:58:13.250 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Visibility Percent: 1.0
+08:58:13.263 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Command centerElement: ScrollUntilVisibleCommand(selector=ElementSelector(textRegex=button-Active, idRegex=null, size=null, below=null, above=null, leftOf=null, rightOf=null, containsChild=null, containsDescendants=null, traits=null, index=null, enabled=null, optional=false, selected=null, checked=null, focused=null, childOf=null, css=null), direction=DOWN, scrollDuration=601, visibilityPercentage=100, timeout=20000, waitToSettleTimeoutMs=null, centerElement=false, originalSpeedValue=40, label=null, optional=false).centerElement
+08:58:13.263 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: visibilityPercentageNormalized: 1.0
+08:58:13.263 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Scrolling DOWN until "button-Active" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled COMPLETED
+08:58:13.264 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "button-Active" RUNNING
+08:58:13.385 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=, accessibilityText=button-Active, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=true, bounds=[30,445][155,495], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.view.ViewGroup, important-for-accessibility=true, error=}, children=[TreeNode(attributes={text=Active, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[71,459][114,481], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false)], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=30, y=445, width=125, height=50))
+08:58:14.594 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:58:14.595 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (92, 470) using hierarchy based logic for wait
+08:58:15.453 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:58:15.453 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "button-Active" COMPLETED
+08:58:15.453 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "This button is active" is visible RUNNING
+08:58:15.508 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "This button is active" is visible COMPLETED
+08:58:15.508 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "OK" RUNNING
+08:58:15.601 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=OK, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=android:id/button1, clickable=true, bounds=[226,359][290,407], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.Button, important-for-accessibility=true, error=}, children=[], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=226, y=359, width=64, height=48))
+08:58:16.779 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+08:58:16.780 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (258, 383) using hierarchy based logic for wait
+08:58:17.691 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+08:58:17.691 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "OK" COMPLETED
